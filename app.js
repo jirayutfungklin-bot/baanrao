@@ -158,14 +158,17 @@ function toast(msg, ms = 2600) {
 const ERR_TEXT = {
   esp_offline: 'รีโมตข้างเตียงไม่ได้เชื่อมต่อ',
   esp_timeout: 'รีโมตข้างเตียงไม่ตอบ ลองใหม่อีกครั้ง',
+  fan_no_reply: 'พัดลม Xiaomi ไม่ตอบ (ปิดปลั๊กหรือหลุด Wi-Fi อยู่หรือเปล่า)',
+  fan_not_setup: 'ยังไม่ได้ตั้งค่าพัดลมในรีโมต',
+  relay_failed: 'ส่งคำสั่งไม่ได้ ลองใหม่อีกครั้ง',
   bad_key: 'ลิงก์ไม่ถูกต้อง หรือรหัสถูกเปลี่ยนแล้ว',
   network: 'เชื่อมต่อไม่ได้ ตรวจเน็ตแล้วลองใหม่',
 };
 const errText = (e) => ERR_TEXT[e && e.message] || 'สั่งไม่สำเร็จ ลองใหม่อีกครั้ง';
 
-async function api(path, body) {
+async function api(path, body, waitMs = 12000) {
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 12000);
+  const timer = setTimeout(() => ctl.abort(), waitMs);
   let res;
   try {
     res = await fetch(API + path, {
@@ -334,7 +337,7 @@ function vHeader() {
 
 function vInfo() {
   const t = S.bridge && S.bridge.temp;
-  const fresh = t && t.ts && Date.now() - t.ts < 30 * 60000;
+  const fresh = t && t.ts && Date.now() - t.ts < 20 * 60000; // the remote reports every 5 minutes
   const inside = fresh && t.t != null
     ? `${Number(t.t).toFixed(1)}°${t.h != null ? ` <small>${Math.round(t.h)}%</small>` : ''}`
     : '—';
@@ -361,6 +364,7 @@ function tileSub(d) {
     const b = S.bridge;
     if (!b || !b.esp || !b.esp.online) return 'รีโมตข้างเตียงไม่เชื่อม';
     const f = b.fan;
+    if (f && f.online === false) return 'พัดลมไม่ตอบ';
     if (!f || f.power == null) return 'แตะเพื่อสั่ง';
     if (!f.power) return 'ปิดอยู่';
     const m = FAN_MODES.find((x) => x[0] === f.mode);
@@ -485,6 +489,7 @@ function vFan() {
     `<button type="button" class="opt${on && f.level === v ? ' sel' : ''}" data-act="xfan" data-k="level" data-v="${v}" ${dis}>${v}%</button>`).join('');
   return vBar('พัดลม Xiaomi') + `
     ${alive ? '' : '<div class="note bad">รีโมตข้างเตียงไม่ได้เชื่อมต่ออยู่ ตอนนี้จึงสั่งพัดลมตัวนี้ไม่ได้</div>'}
+    ${alive && f.online === false ? '<div class="note bad">พัดลมไม่ตอบรีโมต · เช็กว่าพัดลมเสียบปลั๊กและต่อ Wi-Fi อยู่</div>' : ''}
     <button type="button" class="big-power${on ? ' on' : ''}" data-act="xfan" data-k="power" data-v="${!on}" aria-pressed="${on}" ${dis}>
       ${svg(I.power, 44)}<span>${S.fanBusy ? 'กำลังสั่ง…' : on ? 'เปิดอยู่ · แตะเพื่อปิด' : 'ปิดอยู่ · แตะเพื่อเปิด'}</span>
     </button>
@@ -501,7 +506,7 @@ async function xfan(k, v) {
   S.fanBusy = true;
   render();
   try {
-    const r = await api('/api/xfan', body);
+    const r = await api('/api/xfan', body, 20000); // the remote answers after the fan has done it
     if (!S.bridge) S.bridge = {};
     S.bridge.fan = r.fan;
   } catch (e) {
