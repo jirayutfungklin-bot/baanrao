@@ -164,7 +164,7 @@ const ERR_TEXT = {
   bad_key: 'ลิงก์ไม่ถูกต้อง หรือรหัสถูกเปลี่ยนแล้ว',
   network: 'เชื่อมต่อไม่ได้ ตรวจเน็ตแล้วลองใหม่',
 };
-const errText = (e) => ERR_TEXT[e && e.message] || 'สั่งไม่สำเร็จ ลองใหม่อีกครั้ง';
+const errText = (e) => (ERR_TEXT[e && e.message] || 'สั่งไม่สำเร็จ ลองใหม่อีกครั้ง') + (e && e.status ? ` (รหัส ${e.status})` : '');
 
 async function api(path, body, waitMs = 12000) {
   const ctl = new AbortController();
@@ -185,7 +185,11 @@ async function api(path, body, waitMs = 12000) {
   }
   const data = await res.json().catch(() => ({ ok: false, error: 'bad_response' }));
   if (res.status === 401) { S.conn = 'badkey'; render(); }
-  if (!data.ok) throw new Error(data.error || 'error');
+  if (!data.ok) {
+    const err = new Error(data.error || 'error');
+    if (data.status) err.status = data.status;
+    throw err;
+  }
   return data;
 }
 
