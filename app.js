@@ -9,8 +9,8 @@ const HOME_LAT = 13.43, HOME_LON = 101.02; // อมตะนคร ชลบุ
 const POLL_MS = 10000;
 
 // ลิงก์เปิดแอป Xiaomi Home
-// mihome://open is a link Xiaomi Home itself accepts from a browser (read from the app with adb)
-const MI_ANDROID = 'intent://open#Intent;scheme=mihome;package=com.xiaomi.smarthome;S.browser_fallback_url=' +
+// https://home.mi.com/main is a link Xiaomi Home opens itself (its main page), read from the app with adb
+const MI_ANDROID = 'intent://home.mi.com/main#Intent;scheme=https;package=com.xiaomi.smarthome;S.browser_fallback_url=' +
   encodeURIComponent('https://play.google.com/store/apps/details?id=com.xiaomi.smarthome') + ';end';
 const MI_IOS = 'https://apps.apple.com/app/id957323480';
 
@@ -510,7 +510,16 @@ async function xfan(k, v) {
   S.fanBusy = true;
   render();
   try {
-    const r = await api('/api/xfan', body, 20000); // the remote answers after the fan has done it
+    // 1) the Worker signs the command  2) this phone sends it to ntfy (its own IP)  3) wait for the remote's answer
+    const cmd = await api('/api/xfan', body);
+    let sent;
+    try {
+      sent = await fetch(cmd.relay.url, { method: 'POST', body: cmd.relay.body });
+    } catch (_) {
+      throw new Error('network');
+    }
+    if (!sent.ok) { const e = new Error('relay_failed'); e.status = sent.status; throw e; }
+    const r = await api('/api/xfan/wait', { id: cmd.id }, 20000);
     if (!S.bridge) S.bridge = {};
     S.bridge.fan = r.fan;
   } catch (e) {
