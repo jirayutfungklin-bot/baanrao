@@ -610,7 +610,7 @@ function vSetup() {
     ? [`กดปุ่ม <b>แชร์</b> ${svg(I.share, 20)} ด้านล่างของ Safari`, 'เลื่อนลง แล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม</b>', 'กด <b>เพิ่ม</b> มุมขวาบน เสร็จแล้ว']
     : [`กดปุ่ม <b>เมนู</b> ${svg(I.dots, 20, 3)} มุมขวาบนของ Chrome`, 'เลือก <b>เพิ่มลงในหน้าจอหลัก</b> หรือ <b>ติดตั้งแอป</b>', 'กด <b>ติดตั้ง</b> หรือ <b>เพิ่ม</b> เสร็จแล้ว'];
   return `<div class="setup" style="display:flex;flex-direction:column;gap:20px">
-    <div class="app-ic">${svg(I.home, 38)}</div>
+    <img class="app-ic" src="icons/icon-192.png" alt="">
     <div style="display:flex;flex-direction:column;gap:6px">
       <h1 style="font-size:26px;font-weight:700">เพิ่ม "บ้านเรา" ไว้หน้าจอ</h1>
       <p>ทำครั้งเดียว แล้วกดไอคอนเปิดได้เหมือนแอปทั่วไป ไม่ต้องล็อกอิน</p>
@@ -624,7 +624,7 @@ function vSetup() {
 // ---------- หน้าจอ: ไม่มีรหัส / รหัสผิด ----------
 function vNoKey(bad) {
   return `<div class="center">
-    <div class="app-ic">${svg(I.home, 38)}</div>
+    <img class="app-ic" src="icons/icon-192.png" alt="">
     <h1 style="font-size:24px;font-weight:700">${bad ? 'ลิงก์นี้ใช้ไม่ได้แล้ว' : 'ต้องเปิดจากลิงก์ส่วนตัว'}</h1>
     <p class="muted" style="line-height:1.6">${bad
       ? 'รหัสบ้านอาจถูกเปลี่ยนไปแล้ว ขอลิงก์ใหม่ หรือสแกน QR จากรีโมตข้างเตียง แล้วเปิดลิงก์นั้นอีกครั้ง'
