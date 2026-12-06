@@ -9,8 +9,8 @@ const HOME_LAT = 13.43, HOME_LON = 101.02; // อมตะนคร ชลบุ
 const POLL_MS = 10000;
 
 // ลิงก์เปิดแอป Xiaomi Home
-const MI_ANDROID = 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;' +
-  'launchFlags=0x10000000;package=com.xiaomi.smarthome;S.browser_fallback_url=' +
+// mihome://open is a link Xiaomi Home itself accepts from a browser (read from the app with adb)
+const MI_ANDROID = 'intent://open#Intent;scheme=mihome;package=com.xiaomi.smarthome;S.browser_fallback_url=' +
   encodeURIComponent('https://play.google.com/store/apps/details?id=com.xiaomi.smarthome') + ';end';
 const MI_IOS = 'https://apps.apple.com/app/id957323480';
 
