@@ -92,14 +92,19 @@ h2.sec{font-size:17px;font-weight:700}
 .night .iso .gn,.night .iso .night{display:inline}
 .night .iso .night{opacity:.7}
 .night .plan{background:#0B1124}
-.pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;z-index:1}
-.pin .dot{width:28px;height:28px;border-radius:99px;background:rgba(255,255,255,.88);color:var(--mute);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px #C3C8D3,0 1px 3px rgba(0,0,0,.15)}
-.pin.on .dot{background:var(--on);color:var(--onInk);box-shadow:0 0 0 4px rgba(255,214,107,.4)}
-.pin.lnk .dot{background:rgba(232,238,251,.92);color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.pin.dead .dot{background:#E9EBF0;color:#B3B8C3}
-.night .pin .dot{background:rgba(40,44,56,.85);color:#AEB4C2;box-shadow:0 0 0 1.5px #4A5060}
-.night .pin.on .dot{background:var(--on);color:var(--onInk);box-shadow:0 0 0 4px rgba(255,214,107,.35)}
-.night .pin.lnk .dot{background:rgba(40,52,80,.9);color:#8FB2FF}
+.pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;z-index:1;border-radius:99px}
+.pin::after{content:"";position:absolute;inset:6px;border-radius:99px;opacity:0;pointer-events:none}
+.pin:active::after{opacity:1;background:rgba(255,214,107,.35);animation:tap .35s ease-out}
+@keyframes tap{from{transform:scale(.4)}to{transform:scale(1)}}
+/* โคม: จุดเล็ก ๆ บอกว่าแตะได้ (เปิด = จุดสีอุ่นสว่าง, ปิด = จุดขาวจางมีขอบ) */
+.pin .lamp{width:10px;height:10px;border-radius:99px;background:rgba(255,255,255,.85);box-shadow:0 0 0 1.5px rgba(80,88,104,.55),0 0 0 5px rgba(255,255,255,.28)}
+.pin.on .lamp{background:#FFF6D8;box-shadow:0 0 0 1.5px rgba(255,190,60,.9),0 0 10px 4px rgba(255,214,107,.75)}
+.pin.dead .lamp{background:rgba(200,204,212,.6);box-shadow:0 0 0 1.5px rgba(120,126,140,.45)}
+/* พัดลม แมว กล้อง: ไอคอนเส้นบาง ไม่มีพื้นหลัง */
+.pin .ico{display:flex;color:#2F6FD6;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.95)) drop-shadow(0 0 3px rgba(255,255,255,.7))}
+.night .pin .lamp{background:rgba(220,226,240,.55);box-shadow:0 0 0 1.5px rgba(160,170,190,.5),0 0 0 5px rgba(160,170,190,.15)}
+.night .pin.on .lamp{background:#FFF6D8;box-shadow:0 0 0 1.5px rgba(255,190,60,.9),0 0 12px 5px rgba(255,214,107,.7)}
+.night .pin .ico{color:#9DBBFF;filter:drop-shadow(0 0 1.5px rgba(5,8,20,.95)) drop-shadow(0 0 3px rgba(5,8,20,.8))}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--mute);align-items:center;flex-wrap:wrap}
 .legend span{display:flex;align-items:center;gap:6px}
 .legend i{width:12px;height:12px;border-radius:99px;display:block}

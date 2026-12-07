@@ -430,23 +430,19 @@ function vPlan() {
     const xy = PLAN_PINS[p.cam != null ? 'cam' + p.cam : p.id];
     const pos = `left:${xy[0]}%;top:${xy[1]}%`;
     if (p.cam != null) {
-      return `<button type="button" class="pin lnk" style="${pos}" data-act="cam" data-v="${p.cam}" aria-label="${esc(p.name)}"><span class="dot">${svg(p.icon, 16)}</span></button>`;
+      return `<button type="button" class="pin lnk" style="${pos}" data-act="cam" data-v="${p.cam}" aria-label="${esc(p.name)}"><span class="ico">${svg(p.icon, 18)}</span></button>`;
     }
     const d = BY_ID[p.id];
     if (isLight(d)) {
       const alive = online(d), on = alive && isOn(d);
-      return `<button type="button" class="pin${on ? ' on' : ''}${alive ? '' : ' dead'}" style="${pos}" data-act="toggle" data-id="${d.id}" aria-pressed="${on}" aria-label="${esc(p.name)}"><span class="dot">${svg(d.icon, 16)}</span></button>`;
+      return `<button type="button" class="pin${on ? ' on' : ''}${alive ? '' : ' dead'}" style="${pos}" data-act="toggle" data-id="${d.id}" aria-pressed="${on}" aria-label="${esc(p.name)}"><span class="lamp"></span></button>`;
     }
     const target = d.kind === 'ir' ? 'data-act="irSheet"' : `data-act="go" data-v="${d.kind === 'xfan' ? 'fan' : 'feeder'}"`;
-    return `<button type="button" class="pin lnk" style="${pos}" ${target} aria-label="${esc(p.name)}"><span class="dot">${svg(d.icon, 16)}</span></button>`;
+    return `<button type="button" class="pin lnk" style="${pos}" ${target} aria-label="${esc(p.name)}"><span class="ico">${svg(d.icon, 18)}</span></button>`;
   }).join('');
   return `<div class="plan-top"><button type="button" class="dark-btn" data-act="allOff">ปิดไฟทั้งหมด</button></div>
     <div class="plan iso" id="isoPlan" style="aspect-ratio:${PLAN_RATIO}">${pins}</div>
-    <div class="legend">
-      <span><i style="background:var(--on)"></i>เปิดอยู่</span>
-      <span><i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--faint)"></i>ปิด</span>
-      <span>แตะไฟเพื่อเปิดปิด · แตะพัดลม แมว กล้อง เพื่อเปิดหน้าของมัน</span>
-    </div>`;
+    <div class="legend"><span>แตะที่โคมเพื่อเปิดปิดไฟ · แตะพัดลม แมว กล้อง เพื่อเปิดหน้าของมัน</span></div>`;
 }
 
 // ภาพผังสร้างครั้งเดียว แล้วย้ายเข้าหน้าทุกครั้งที่วาดใหม่ (ไม่ต้องแปลง SVG ใหม่ทุก 10 วินาที)
