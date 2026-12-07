@@ -38,7 +38,7 @@ const DEV = [
   { id: 'bh', room: 0, name: 'ไฟหัวเตียง', kind: 'switch', dev: 'bed', code: 'switch_1', icon: I.bulb },
   { id: 'bd', room: 0, name: 'ไฟห้องนอน', kind: 'switch', dev: 'bed', code: 'switch_2', icon: I.bulb },
   { id: 'lv', room: 1, name: 'ไฟห้องนั่งเล่น', kind: 'switch', dev: 'living', code: 'switch_1', icon: I.bulb },
-  { id: 'b1', room: 1, name: 'โคมไฟทีวี', kind: 'bulb', dev: 'tvlamp', code: 'switch_led', icon: I.bulb },
+  { id: 'b1', room: 1, name: 'โคมไฟโต๊ะคอม', kind: 'bulb', dev: 'tvlamp', code: 'switch_led', icon: I.bulb },
   { id: 'b2', room: 1, name: 'โคมไฟตั้งพื้น', kind: 'bulb', dev: 'floorlamp', code: 'switch_led', icon: I.bulb },
   { id: 'xf', room: 1, name: 'พัดลม Xiaomi', kind: 'xfan', icon: I.fan },
   { id: 'ir', room: 1, name: 'พัดลม IR', kind: 'ir', icon: I.fan },
@@ -55,29 +55,21 @@ const CAMS = [
   { name: 'กล้องห้องครัว' },
 ];
 
-// ผังห้อง (พิกัดตาม mockup กรอบ 358×440)
-const PLAN_W = 358, PLAN_H = 440;
-const PLAN_ROOMS = [
-  { id: 'bat', name: 'ห้องน้ำ', x: 0, y: 0, w: 172, h: 172, lights: ['bt'] },
-  { id: 'liv', name: 'นั่งเล่น', x: 170, y: 0, w: 188, h: 204, lights: ['lv', 'b1', 'b2'] },
-  { id: 'kit', name: 'ห้องครัว', x: 0, y: 170, w: 172, h: 200, lights: ['kc'] },
-  { id: 'bed', name: 'ห้องนอน', x: 170, y: 202, w: 188, h: 168, lights: ['bh', 'bd'] },
-  { id: 'bal', name: 'ระเบียง', x: 0, y: 368, w: 358, h: 72, lights: ['bc'] },
-];
+// ผังห้อง isometric — ภาพและพิกัดหมุดมาจาก plan.js
 const PINS = [
-  { id: 'bt', name: 'ไฟห้องน้ำ', x: 86, y: 96 },
-  { id: 'b1', name: 'โคมทีวี', x: 205, y: 42 },
-  { id: 'lv', name: 'ไฟนั่งเล่น', x: 264, y: 42 },
-  { id: 'b2', name: 'โคมตั้งพื้น', x: 325, y: 42 },
-  { id: 'ir', name: 'พัดลม IR', x: 205, y: 104 },
-  { cam: 0, name: 'กล้อง', x: 325, y: 104, icon: I.cam },
-  { id: 'pf', name: 'อาหารแมว', x: 264, y: 162 },
-  { id: 'xf', name: 'พัดลม Xiaomi', x: 325, y: 162 },
-  { id: 'kc', name: 'ไฟครัว', x: 86, y: 246 },
-  { cam: 1, name: 'กล้องครัว', x: 86, y: 318, icon: I.cam },
-  { id: 'bh', name: 'ไฟหัวเตียง', x: 222, y: 282 },
-  { id: 'bd', name: 'ไฟห้องนอน', x: 306, y: 282 },
-  { id: 'bc', name: 'ระเบียง', x: 179, y: 404 },
+  { id: 'lv', name: 'ไฟนั่งเล่น' },
+  { id: 'b1', name: 'โคมโต๊ะคอม' },
+  { id: 'b2', name: 'โคมตั้งพื้น' },
+  { id: 'ir', name: 'พัดลม IR' },
+  { id: 'pf', name: 'อาหารแมว' },
+  { id: 'xf', name: 'พัดลม Xiaomi' },
+  { cam: 0, name: 'กล้องนั่งเล่น', icon: I.cam },
+  { id: 'bt', name: 'ไฟห้องน้ำ' },
+  { id: 'kc', name: 'ไฟครัว' },
+  { cam: 1, name: 'กล้องครัว', icon: I.cam },
+  { id: 'bd', name: 'ไฟห้องนอน' },
+  { id: 'bh', name: 'ไฟหัวเตียง' },
+  { id: 'bc', name: 'ไฟระเบียง' },
 ];
 
 const FAN_MODES = [['normal', 'ปกติ'], ['nature', 'ธรรมชาติ'], ['sleep', 'นอนหลับ']];
@@ -434,36 +426,65 @@ function vList() {
 }
 
 function vPlan() {
-  const px = (v, base) => (v / base * 100).toFixed(3) + '%';
-  const rooms = PLAN_ROOMS.map((r) => {
-    const lit = r.lights.some((id) => online(BY_ID[id]) && isOn(BY_ID[id]));
-    return `<div class="rm${lit ? ' lit' : ''}" style="left:${px(r.x, PLAN_W)};top:${px(r.y, PLAN_H)};width:${px(r.w, PLAN_W)};height:${px(r.h, PLAN_H)}"><span>${r.name}</span></div>`;
-  }).join('');
   const pins = PINS.map((p) => {
-    const pos = `left:${px(p.x, PLAN_W)};top:${px(p.y, PLAN_H)}`;
+    const xy = PLAN_PINS[p.cam != null ? 'cam' + p.cam : p.id];
+    const pos = `left:${xy[0]}%;top:${xy[1]}%`;
     if (p.cam != null) {
-      return `<button type="button" class="pin lnk" style="${pos}" data-act="cam" data-v="${p.cam}" aria-label="${esc(p.name)}"><span class="dot">${svg(p.icon)}</span><span class="pn">${esc(p.name)}</span></button>`;
+      return `<button type="button" class="pin lnk" style="${pos}" data-act="cam" data-v="${p.cam}" aria-label="${esc(p.name)}"><span class="dot">${svg(p.icon, 16)}</span></button>`;
     }
     const d = BY_ID[p.id];
     if (isLight(d)) {
       const alive = online(d), on = alive && isOn(d);
-      return `<button type="button" class="pin${on ? ' on' : ''}${alive ? '' : ' dead'}" style="${pos}" data-act="toggle" data-id="${d.id}" aria-pressed="${on}" aria-label="${esc(p.name)}"><span class="dot">${svg(d.icon)}</span><span class="pn">${esc(p.name)}</span></button>`;
+      return `<button type="button" class="pin${on ? ' on' : ''}${alive ? '' : ' dead'}" style="${pos}" data-act="toggle" data-id="${d.id}" aria-pressed="${on}" aria-label="${esc(p.name)}"><span class="dot">${svg(d.icon, 16)}</span></button>`;
     }
     const target = d.kind === 'ir' ? 'data-act="irSheet"' : `data-act="go" data-v="${d.kind === 'xfan' ? 'fan' : 'feeder'}"`;
-    return `<button type="button" class="pin lnk" style="${pos}" ${target} aria-label="${esc(p.name)}"><span class="dot">${svg(d.icon)}</span><span class="pn">${esc(p.name)}</span></button>`;
+    return `<button type="button" class="pin lnk" style="${pos}" ${target} aria-label="${esc(p.name)}"><span class="dot">${svg(d.icon, 16)}</span></button>`;
   }).join('');
   return `<div class="plan-top"><button type="button" class="dark-btn" data-act="allOff">ปิดไฟทั้งหมด</button></div>
-    <div class="plan">${rooms}
-      <div class="door" style="left:${px(126, PLAN_W)};width:${px(40, PLAN_W)}"></div>
-      <span class="door-t" style="left:${px(120, PLAN_W)};top:${px(8, PLAN_H)}">ประตู</span>
-      ${pins}
-    </div>
+    <div class="plan iso" id="isoPlan" style="aspect-ratio:${PLAN_RATIO}">${pins}</div>
     <div class="legend">
       <span><i style="background:var(--on)"></i>เปิดอยู่</span>
-      <span><i style="background:#fff;box-shadow:inset 0 0 0 2px #C3C8D3"></i>ปิด</span>
+      <span><i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--faint)"></i>ปิด</span>
       <span>แตะไฟเพื่อเปิดปิด · แตะพัดลม แมว กล้อง เพื่อเปิดหน้าของมัน</span>
     </div>`;
 }
+
+// ภาพผังสร้างครั้งเดียว แล้วย้ายเข้าหน้าทุกครั้งที่วาดใหม่ (ไม่ต้องแปลง SVG ใหม่ทุก 10 วินาที)
+let planNode = null;
+function mountPlan() {
+  const box = document.getElementById('isoPlan');
+  if (!box) return;
+  if (!planNode) {
+    const t = document.createElement('div');
+    t.innerHTML = PLAN_SVG;
+    planNode = t.firstElementChild;
+  }
+  box.prepend(planNode);
+  const lit = {};
+  for (const id of Object.keys(PLAN_LIGHT_ROOM)) {
+    const d = BY_ID[id];
+    const on = online(d) && isOn(d);
+    let k = on ? 1 : 0;
+    if (on && d.kind === 'bulb') {
+      const st = status(d);
+      if (st && st.bright_value != null) k = 0.35 + 0.65 * brightPct(st.bright_value) / 100;
+    }
+    if (on) lit[PLAN_LIGHT_ROOM[id]] = true;
+    planNode.querySelectorAll(`[data-l="${id}"]`).forEach((g) => { g.style.opacity = k; });
+  }
+  for (const r of ['bath', 'living', 'kitchen', 'bed', 'front']) box.classList.toggle('lit-' + r, !!lit[r]);
+  planNode.querySelectorAll('.nm').forEach((m) => m.setAttribute('fill', lit[m.dataset.r] ? '#5c5c5c' : '#fff'));
+}
+
+// ---------- ธีมตามเวลา: 06:30–17:59 สว่าง, 18:00–06:29 มืด ----------
+function applyTheme() {
+  const n = new Date(), m = n.getHours() * 60 + n.getMinutes();
+  const night = m < 390 || m >= 1080;
+  document.documentElement.classList.toggle('night', night);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', night ? '#12141B' : '#F3F4F7');
+}
+applyTheme();
 
 function vFoot() {
   return `<footer class="foot">
@@ -747,6 +768,7 @@ function render() {
   else if (S.view === 'setup') html = vSetup();
   else html = vHome();
   app.innerHTML = html;
+  mountPlan();
 }
 
 // ---------- รับการแตะ ----------
@@ -815,6 +837,8 @@ document.addEventListener('change', (e) => {
   loadWeather();
   loadFeedLog();
   setInterval(() => { if (!document.hidden) refresh(); }, POLL_MS);
+  setInterval(applyTheme, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) applyTheme(); });
   setInterval(() => { if (!document.hidden) loadWeather(); }, 30 * 60000);
   setInterval(() => { if (!document.hidden) loadFeedLog(); }, 10 * 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });

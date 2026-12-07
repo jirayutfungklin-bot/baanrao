@@ -1,9 +1,19 @@
-/* บ้านเรา — สไตล์ตาม mockup (ธีมสว่าง) */
+/* บ้านเรา — ธีมสว่าง 06:30–17:59, ธีมมืด (html.night) 18:00–06:29 */
 :root{
   --bg:#F3F4F7; --card:#FFFFFF; --ink:#1B1D24; --mute:#5D6270; --faint:#8A8F9C;
   --line:#E6E8EE; --chip:#EEF1F6; --blue:#2F6FD6; --on:#FFD66B; --onInk:#3A2A00; --onIcon:#FFE9A8;
   --green:#1C6B43; --greenBg:#E3F3EA; --red:#C02D2D; --redBg:#FBE7E7; --warn:#6B4A00; --warnBg:#FFF4DB;
 }
+html.night{
+  color-scheme:dark;
+  --bg:#12141B; --card:#1C1F29; --ink:#ECEEF3; --mute:#A3A9B7; --faint:#7A8191;
+  --line:#2A2E3A; --chip:#262A36; --blue:#6E9BFF; --on:#F2C45A; --onInk:#2E2100; --onIcon:#FFE29A;
+  --green:#6FD39C; --greenBg:#16301F; --red:#FF8A8A; --redBg:#3A1A1C; --warn:#FFD27A; --warnBg:#33290F;
+}
+html.night .tile.off-line,html.night .pin.dead .dot{background:#22252F;color:#5C6272}
+html.night .toggle{background:#3A3F4D}
+html.night .toast{background:#ECEEF3;color:#12141B}
+html.night .big-power.on,html.night .opt.sel,html.night .feed-btn,html.night .primary,html.night .ir-power,html.night .step .no{color:#0E1424}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Thai',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -66,21 +76,30 @@ h2.sec{font-size:17px;font-weight:700}
 .link-btn{border:0;background:transparent;color:var(--blue);font-weight:600;font-size:13px;min-height:44px;padding:0 10px}
 .plain-btn{border:0;background:transparent;color:var(--faint);font-size:12px;min-height:36px}
 
-/* ผังห้อง */
+/* ผังห้อง isometric */
 .plan-top{display:flex;justify-content:flex-end}
-.dark-btn{min-height:44px;border:0;border-radius:14px;background:var(--ink);color:#fff;font-size:14px;font-weight:600;padding:0 14px}
-.plan{position:relative;width:100%;aspect-ratio:358/440;background:var(--card);border-radius:20px;overflow:hidden}
-.plan .rm{position:absolute;border:2px solid #D5D9E2;background:#FAFBFC}
-.plan .rm.lit{background:#FFF7DE}
-.plan .rm span{position:absolute;left:8px;top:4px;font-size:11px;font-weight:600;color:var(--faint)}
-.plan .door{position:absolute;height:6px;background:var(--blue);border-radius:3px;top:-2px}
-.plan .door-t{position:absolute;font-size:10px;font-weight:600;color:var(--blue)}
-.pin{position:absolute;width:72px;margin-left:-36px;margin-top:-22px;border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px}
-.pin .dot{width:44px;height:44px;border-radius:99px;background:#fff;color:var(--mute);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #C3C8D3}
-.pin.on .dot{background:var(--on);color:var(--onInk);box-shadow:0 0 0 6px rgba(255,214,107,.35)}
-.pin.lnk .dot{background:#E8EEFB;color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.dark-btn{min-height:44px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;padding:0 14px}
+.plan{position:relative;width:100%;background:#EEF0F3;border-radius:20px;overflow:hidden}
+.plan > svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.iso .v-off{display:none}
+.iso:not(.lit-bath) .r-bath.v-on{display:none}.iso:not(.lit-bath) .r-bath.v-off{display:inline}
+.iso:not(.lit-living) .r-living.v-on{display:none}.iso:not(.lit-living) .r-living.v-off{display:inline}
+.iso:not(.lit-kitchen) .r-kitchen.v-on{display:none}.iso:not(.lit-kitchen) .r-kitchen.v-off{display:inline}
+.iso:not(.lit-bed) .r-bed.v-on{display:none}.iso:not(.lit-bed) .r-bed.v-off{display:inline}
+.iso:not(.lit-front) .r-front.v-on{display:none}.iso:not(.lit-front) .r-front.v-off{display:inline}
+.iso .gl,.iso .gn,.iso .gp{transition:opacity .4s}
+.iso .gn,.iso .night{display:none}
+.night .iso .gn,.night .iso .night{display:inline}
+.night .iso .night{opacity:.7}
+.night .plan{background:#0B1124}
+.pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;z-index:1}
+.pin .dot{width:28px;height:28px;border-radius:99px;background:rgba(255,255,255,.88);color:var(--mute);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px #C3C8D3,0 1px 3px rgba(0,0,0,.15)}
+.pin.on .dot{background:var(--on);color:var(--onInk);box-shadow:0 0 0 4px rgba(255,214,107,.4)}
+.pin.lnk .dot{background:rgba(232,238,251,.92);color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .pin.dead .dot{background:#E9EBF0;color:#B3B8C3}
-.pin .pn{font-size:10px;line-height:1.2;color:#3A3F4B;text-align:center}
+.night .pin .dot{background:rgba(40,44,56,.85);color:#AEB4C2;box-shadow:0 0 0 1.5px #4A5060}
+.night .pin.on .dot{background:var(--on);color:var(--onInk);box-shadow:0 0 0 4px rgba(255,214,107,.35)}
+.night .pin.lnk .dot{background:rgba(40,52,80,.9);color:#8FB2FF}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--mute);align-items:center;flex-wrap:wrap}
 .legend span{display:flex;align-items:center;gap:6px}
 .legend i{width:12px;height:12px;border-radius:99px;display:block}
