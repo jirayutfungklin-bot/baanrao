@@ -178,3 +178,7 @@ h2.sec{font-size:17px;font-weight:700}
 .center{min-height:70vh;display:flex;flex-direction:column;justify-content:center;gap:14px}
 
 .night .pin.run .ico{color:#FFC14D;filter:drop-shadow(0 0 1.5px rgba(5,8,20,.95)) drop-shadow(0 0 5px rgba(255,190,60,.7))}
+/* หน้าต่างหลังโซฟา: กลางวันมีดวงอาทิตย์ กลางคืนมีพระจันทร์ */
+.iso .sky-n{display:none}
+.night .iso .sky-n{display:inline}
+.night .iso .sky-d{display:none}
