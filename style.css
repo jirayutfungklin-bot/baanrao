@@ -71,7 +71,7 @@ h2.sec{font-size:17px;font-weight:700}
 .iso .gl,.iso .gn,.iso .gp{transition:opacity .4s}
 .iso .gn,.iso .night{display:none}
 .night .iso .gn,.night .iso .night{display:inline}
-.night .iso .night{opacity:.7}
+.night .iso .night{opacity:.86}
 .night .plan{background:#0B1124}
 .pin{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;z-index:1;border-radius:99px}
 .pin::after{content:"";position:absolute;inset:6px;border-radius:99px;opacity:0;pointer-events:none}
