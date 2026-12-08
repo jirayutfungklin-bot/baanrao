@@ -598,11 +598,11 @@ function bulbSheet(id) {
     </button>
     <div class="card">
       <div class="head-row"><h2>ความสว่าง</h2><b id="brPct">${brightPct(b)}%</b></div>
-      <input class="range" type="range" min="10" max="1000" step="10" value="${b}" data-ch="bright" data-id="${id}" aria-label="ความสว่าง">
+      <input class="range r-bright" type="range" min="10" max="1000" step="10" value="${b}" data-ch="bright" data-id="${id}" aria-label="ความสว่าง">
     </div>
     <div class="card">
       <h2>โทนแสง</h2>
-      <input class="range" type="range" min="0" max="1000" step="10" value="${t}" data-ch="temp" data-id="${id}" aria-label="โทนแสง">
+      <input class="range r-temp" type="range" min="0" max="1000" step="10" value="${t}" data-ch="temp" data-id="${id}" aria-label="โทนแสง">
       <div class="scale"><span>อุ่น (เหลือง)</span><span>เย็น (ขาว)</span></div>
     </div>`);
 }
