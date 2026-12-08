@@ -33,7 +33,6 @@ const svg = (d, s = 22, w = 2) =>
 
 // ---------- อุปกรณ์ ----------
 // kind: switch (Zigbee), bulb (หลอด BT), ir, xfan, feeder
-const ROOMS = ['ห้องนอน', 'นั่งเล่น', 'โซนครัว'];
 const DEV = [
   { id: 'bh', room: 0, name: 'ไฟหัวเตียง', kind: 'switch', dev: 'bed', code: 'switch_1', icon: I.bulb },
   { id: 'bd', room: 0, name: 'ไฟห้องนอน', kind: 'switch', dev: 'bed', code: 'switch_2', icon: I.bulb },
@@ -108,8 +107,6 @@ if (!IS_IOS) {
 // ---------- สถานะ ----------
 const S = {
   view: 'home',
-  mode: store.get('mode') === 'plan' ? 'plan' : 'list',
-  room: Number(store.get('room') || 1),
   conn: 'wait',
   dev: {},
   bridge: null,
@@ -348,83 +345,6 @@ function vInfo() {
   </div>`;
 }
 
-function vModeSeg() {
-  return `<div class="seg" role="group" aria-label="มุมมอง">
-    <button type="button" data-act="mode" data-v="list" aria-pressed="${S.mode === 'list'}">รายการ</button>
-    <button type="button" data-act="mode" data-v="plan" aria-pressed="${S.mode === 'plan'}">ผังห้อง</button>
-  </div>`;
-}
-
-function tileSub(d) {
-  if (d.kind === 'xfan') {
-    const b = S.bridge;
-    if (!b || !b.esp || !b.esp.online) return 'รีโมตข้างเตียงไม่เชื่อม';
-    const f = b.fan;
-    if (f && f.online === false) return 'พัดลมไม่ตอบ';
-    if (!f || f.power == null) return 'แตะเพื่อสั่ง';
-    if (!f.power) return 'ปิดอยู่';
-    const m = FAN_MODES.find((x) => x[0] === f.mode);
-    return ['เปิด', m && m[1], f.level != null && f.level + '%'].filter(Boolean).join(' · ');
-  }
-  if (d.kind === 'feeder') {
-    const rep = (S.feedLog || []).find((l) => l.code === 'feed_report');
-    if (!online(d)) return 'ออฟไลน์';
-    return rep ? `ล่าสุด ${hhmm(rep.time)} · ${rep.value} ส่วน` : 'แตะเพื่อให้อาหาร';
-  }
-  if (d.kind === 'ir') return 'รีโมตพัดลม';
-  return '';
-}
-
-function vTile(d) {
-  if (isLight(d)) {
-    const alive = online(d), on = alive && isOn(d);
-    const cls = !alive ? 'off-line' : on ? 'on' : '';
-    let sub = !alive ? 'ออฟไลน์' : on ? 'เปิด' : 'ปิด';
-    if (on && d.kind === 'bulb') {
-      const st = status(d);
-      if (st && st.bright_value != null) sub += ' · ' + brightPct(st.bright_value) + '%';
-    }
-    const adj = d.kind === 'bulb' && alive
-      ? `<button type="button" class="adj" data-act="bulb" data-id="${d.id}" aria-label="ปรับแสง ${esc(d.name)}">${svg(I.sliders, 20)}</button>`
-      : '';
-    return `<div class="tile-wrap${on ? ' is-on' : ''}">
-      <button type="button" class="tile ${cls}" data-act="toggle" data-id="${d.id}" aria-pressed="${on}">
-        <span class="ic">${svg(d.icon)}</span>
-        <span><span class="nm">${esc(d.name)}</span><span class="sub">${sub}</span></span>
-      </button>${adj}
-    </div>`;
-  }
-  const target = d.kind === 'ir' ? 'data-act="irSheet"' : `data-act="go" data-v="${d.kind === 'xfan' ? 'fan' : 'feeder'}"`;
-  return `<div class="tile-wrap">
-    <button type="button" class="tile" ${target}>
-      <span class="row"><span class="ic">${svg(d.icon)}</span><span style="color:var(--faint)">${svg(I.chev, 18)}</span></span>
-      <span><span class="nm">${esc(d.name)}</span><span class="sub">${esc(tileSub(d))}</span></span>
-    </button>
-  </div>`;
-}
-
-function vCams() {
-  return `<section style="display:flex;flex-direction:column;gap:10px">
-    <h2 class="sec">กล้อง</h2>
-    <div class="grid2">${CAMS.map((c, i) => `
-      <button type="button" class="cam" style="border:0;text-align:left" data-act="cam" data-v="${i}">
-        <span class="scr">${svg(I.cam, 28)}</span>
-        <span class="nm">${esc(c.name)}</span>
-        <span class="go">เปิดใน Xiaomi Home ↗</span>
-      </button>`).join('')}
-    </div>
-  </section>`;
-}
-
-function vList() {
-  const tabs = ROOMS.map((r, i) =>
-    `<button type="button" data-act="room" data-v="${i}" aria-pressed="${i === S.room}">${r}</button>`).join('');
-  const tiles = DEV.filter((d) => d.room === S.room).map(vTile).join('');
-  return `<div class="seg" role="group" aria-label="ห้อง">${tabs}</div>
-    <div class="tiles">${tiles}</div>
-    ${vCams()}`;
-}
-
 function vPlan() {
   const pins = PINS.map((p) => {
     const xy = PLAN_PINS[p.cam != null ? 'cam' + p.cam : p.id];
@@ -435,14 +355,16 @@ function vPlan() {
     const d = BY_ID[p.id];
     if (isLight(d)) {
       const alive = online(d), on = alive && isOn(d);
-      return `<button type="button" class="pin${on ? ' on' : ''}${alive ? '' : ' dead'}" style="${pos}" data-act="toggle" data-id="${d.id}" aria-pressed="${on}" aria-label="${esc(p.name)}"><span class="lamp"></span></button>`;
+      const act = d.kind === 'bulb' && alive ? `data-act="bulb" data-id="${d.id}"` : `data-act="toggle" data-id="${d.id}" aria-pressed="${on}"`;
+      return `<button type="button" class="pin${on ? ' on' : ''}${alive ? '' : ' dead'}" style="${pos}" ${act} aria-label="${esc(p.name)}"><span class="lamp"></span></button>`;
     }
     const target = d.kind === 'ir' ? 'data-act="irSheet"' : `data-act="go" data-v="${d.kind === 'xfan' ? 'fan' : 'feeder'}"`;
-    return `<button type="button" class="pin lnk" style="${pos}" ${target} aria-label="${esc(p.name)}"><span class="ico">${svg(d.icon, 18)}</span></button>`;
+    const run = d.kind === 'xfan' && S.bridge && S.bridge.fan && S.bridge.fan.power === true;
+    return `<button type="button" class="pin lnk${run ? ' run' : ''}" style="${pos}" ${target} aria-label="${esc(p.name)}${run ? ' (เปิดอยู่)' : ''}"><span class="ico">${svg(d.icon, 18)}</span></button>`;
   }).join('');
   return `<div class="plan-top"><button type="button" class="dark-btn" data-act="allOff">ปิดไฟทั้งหมด</button></div>
     <div class="plan iso" id="isoPlan" style="aspect-ratio:${PLAN_RATIO}">${pins}</div>
-    <div class="legend"><span>แตะที่โคมเพื่อเปิดปิดไฟ · แตะพัดลม แมว กล้อง เพื่อเปิดหน้าของมัน</span></div>`;
+    <div class="legend"><span>แตะที่โคมเพื่อเปิดปิดไฟ · โคมโต๊ะคอมกับโคมตั้งพื้นแตะเพื่อปรับแสง · แตะพัดลม แมว กล้อง เพื่อเปิดหน้าของมัน</span></div>`;
 }
 
 // ภาพผังสร้างครั้งเดียว แล้วย้ายเข้าหน้าทุกครั้งที่วาดใหม่ (ไม่ต้องแปลง SVG ใหม่ทุก 10 วินาที)
@@ -490,7 +412,7 @@ function vFoot() {
 }
 
 function vHome() {
-  return vHeader() + vInfo() + vModeSeg() + (S.mode === 'plan' ? vPlan() : vList()) + vFoot();
+  return vHeader() + vInfo() + vPlan() + vFoot();
 }
 
 // ---------- หน้าจอ: พัดลม Xiaomi ----------
@@ -780,8 +702,6 @@ const ACT = {
   ir: (el) => irSend(el.dataset.key, el),
   go: (el) => go(el.dataset.v),
   back: () => history.back(),
-  mode: (el) => { S.mode = el.dataset.v; store.set('mode', S.mode); render(); },
-  room: (el) => { S.room = Number(el.dataset.v); store.set('room', S.room); render(); },
   allOff: () => allOff(),
   refresh: () => { refresh(); loadWeather(); },
   cam: () => openCam(),
